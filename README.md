@@ -2,20 +2,15 @@
 
 给 [DSH](https://dsh.deepseek.com) 用的**梗百科 / 黑话词典**插件。
 
-> **这是 [thawline/dsh-memewiki](https://github.com/thawline/dsh-memewiki) 的改造版（v0.2.0）。**
-> 基于上游 v0.1.20（commit `588ec31`，2026-11-05）修改，在原版基础上加了「本地查不到时自动联网搜一条新梗、写进本地词库」和「定时批量采集」。
-> 原版作者 [@thawline](https://github.com/thawline)，MIT 许可，原版权声明保留。逐文件改动清单见 [CHANGES.md](CHANGES.md)。
+> ⚠️ **这是 DSH 插件，不是 AstrBot 插件。** 仓库里残留的 `astrbot_plugin_memewiki` 字样来自上游项目早期历史（上游 dsh-memewiki 最初从那个 AstrBot 插件移植而来）；本插件源码基线是 thawline/dsh-memewiki v0.1.20。
 
-> ⚠️ **这是 DSH 插件，不是 AstrBot 插件。** 仓库里出现 `astrbot_plugin_memewiki` 字样，只是因为本项目的灵感来自那个 AstrBot 插件；装进 AstrBot 里不会生效。
-
-致谢：灵感来自 AstrBot 插件 `astrbot_plugin_memewiki`（作者 in1t1a1），谢谢原作者提供的灵感。原仓库已删除，这里不放链接。
+> 这是 [thawline/dsh-memewiki](https://github.com/thawline/dsh-memewiki) 的改造版（v0.2.1）。基于上游 v0.1.20（commit `588ec31`，2026-11-07）修改，MIT 许可，原版权声明保留。逐文件改动见 [CHANGES.md](CHANGES.md)。
 
 内置 6792 条网络梗词条，查词离线可用、零依赖（只用 Node 自带的 `node:sqlite`）。
 
 当你问一句「XX 是什么梗」时，它会在模型看到这句话**之前**就把对应词条查好塞进上下文，让模型直接接梗；同时提供一个 `search_meme_wiki` 工具，让模型自己想查的时候也能查。
 
-> 作者：[@thawline](https://github.com/thawline)
-> 致谢：灵感来自 AstrBot 插件 `astrbot_plugin_memewiki`（原仓库已删除），感谢原作者
+> 作者：[@thawline](https://github.com/thawline)（上游 dsh-memewiki 的作者，本插件基于其 v0.1.20 改造）
 
 
 ## 特性
@@ -31,6 +26,8 @@
 - **联网补词**：本地查不到时，自动去 [cnmeme.wiki](https://cnmeme.wiki) 搜一条、把释义（来源 / 用法 / 其他）写进本机 `data/memes.db`，变成正式词条。插入前先按标题和 slug 查重，**只 INSERT 不 UPDATE**，你手改过的条目一条都不动。工具那条路当场返回；预查那条路因为注入回调必须同步返回，先补进库、下一轮再命中。开关在「采集」页，默认开。
 - **自动采集**：可以定时批量补新词（默认关，间隔 1–168 小时），到点自动跑一次「更新词库」（即 `--no-existing`，只加新）；上一轮还在跑、或词库比间隔还新就跳过。
 - **采集记录**：设置页「采集」页能看到最近收了哪些新词、什么时候、从哪来（工具补词 / 预查补词 / 更新词库）、累计条数，也能点「立刻采集一次」。
+- **只收火梗**：自动采集只收站点上「火」的梗——按 B 站源视频播放量 ≥ 5 万过滤，没有源视频的也不自动收；你点名问到的梗不受限，查到就补。
+- **主动玩梗可调**：设置页一个开关 + 三档（关 / 偶尔提一句 / 自然融入），管的是我会不会主动往外送梗；关掉就只被动接梗。
 - **上传词条**：设置页「词条库」每条梗后面有「上传」，把本地改好的正文整篇传到梗维基（来源 / 用法 / 其他小节），站内 AI 和真人审核。
 - **提交昵称**：设置页「反馈」里可以填以后把纠正反馈给梗维基时用的名字，默认「大肥鱼」，改完失焦自动保存（trim、最长 40 字）。
 - **反馈给梗维基**：设置页「反馈」里填一个联系方式、点「连接梗维基」领一张 90 天凭证；以后你纠正某个梗、或主动说「这是XX的梗」时，模型会先接住、再问要不要把它补进梗维基（[cnmeme.wiki](https://cnmeme.wiki)），同意后走 `feedback_meme_wiki`——**只提交要补的那一段**，插件自己去拉原文、在「用法」小节末尾追加、拼好整篇再提交，不用模型贴全文；站内 AI 先审、拿不准转人工。提交记录显示在设置页。用户不用注册网站、不用登录，凭证由插件在后台领。
@@ -47,34 +44,9 @@
 - **新梗不用等词库更新。** 群里冒出来的生梗，问一句就自动去梗维基搜一条收进来，从此这个词本地就有释义了。
 - **不把聊天发出去。** 联网补词只把「梗名」这个词本身发去搜（比如「扎啤」），请求里不带聊天上下文；本地能查到的词压根不联网。
 
-## 0.2.0 改了什么（相对上游 0.1.20）
-
-上游 0.1.20 只能手动点「更新词库」或手跑脚本，查不到的生梗就查不到。0.2.0 把这一环补上：
-
-- **自动联网补词**：本地查不到，就拿「梗名」这一个词去 cnmeme.wiki 搜一条，把释义（来源 / 用法 / 其他）写成正式词条插进 `data/memes.db`。**只 INSERT 不 UPDATE**，已有条目（包括你手改过的）一条都不动。
-- **两条补词路径**：`search_meme_wiki` 工具当场等结果、当场返回；预查注入的回调必须同步返回，所以它在后台补、下一轮再提到同一个词就命中。
-- **采集内核独立成模块**：新增 `scripts/lib/collector.mjs`，翻列表 / 拉详情 / 拆 HTML / 只插新 / 备份集中在一处，命令行和运行期共用；`sync-cnmeme.mjs` 缩成 CLI 包装，`--dry-run` `--no-existing` 行为不变。
-- **定时采集**：设置里可开「自动采集」（默认关，间隔 1–168 小时），到点自动跑一次只补新的同步；已在跑或词库比间隔新就跳过。
-- **采集记录**：新增 `collect_log` 表（老库启动时自动建），设置页能看到最近收了哪些词、什么时候、从哪来（工具补词 / 预查补词 / 更新词库）。
-- **设置页第四个页签「采集」**：两个开关 + 间隔 + 记录列表 + 「立刻采集一次」。
-- **修了上游的备份文件名 bug**：备份路径写成单引号字符串，`${时间戳()}` 不展开，每次采集都覆盖同一个怪名文件；改成模板字符串后是 `memes.db.bak-YYYYMMDDHHmmss`。
-
-逐文件 diff 统计、新增接口和验证记录见 [CHANGES.md](CHANGES.md)。没动的：预查注入、两个工具、词条增删改查、提交昵称、检查更新、串子程度、`cordis.patch.yml`、词库表结构。
-
 ## 安装
 
-**这是 DSH 插件，不是 AstrBot 插件**，请装进 DeepSeek Harness。两种装法任选其一。
-
-### 方式一：装 Release 里的 tgz（推荐，Windows）
-
-1. 到 [Releases](https://github.com/CRH380AL-2541-cmd/dsh-memewiki/releases) 下载 `dsh-memewiki-0.2.0.tgz`。包里已经带 6792 条词库，不用另外下数据。
-2. 打开 DSH → 设置 → 插件 → 添加插件，粘贴 tgz 的绝对路径，例如 `C:\Users\你的用户名\Downloads\dsh-memewiki-0.2.0.tgz`。
-3. **完全退出 DSH 再打开**（关窗口不够，要退掉进程）。
-4. 设置 → 插件 → 梗百科：标题右边应显示 `· v0.2.0`，下面有 词条库 / 反馈 / 采集 / 关于 四个页签。
-
-更细的步骤、验收方法和常见问题见 [安装说明-Windows.md](安装说明-Windows.md)。
-
-### 方式二：从 GitHub 装
+**这是 DSH 插件，不是 AstrBot 插件**，请装进 DeepSeek Harness。
 
 在 profile 目录（通常是 `C:\Users\<你>\.dsh\profiles\desktop`）下执行：
 
@@ -82,14 +54,12 @@
 pnpm add github:CRH380AL-2541-cmd/dsh-memewiki
 ```
 
-装好后把 `"dsh-memewiki"` 加进同一个 `package.json` 的 `dsh.profile.bundles` 数组，重启 DSH。等价的一条命令（会顺手登记 bundle）：
+或者把仓库 clone 到本地，再用 `link:` 引用。
 
-```bash
-dsh plugin --profile desktop add github:CRH380AL-2541-cmd/dsh-memewiki
-```
+装好后，把 `"dsh-memewiki"` 加进同一个 `package.json` 的 `dsh.profile.bundles` 数组，重启 DSH。
 
-> 包名还是 `dsh-memewiki`，跟上游同名：同一个 DSH 里只能装一个，装这个会顶掉上游版。
-> 没有发布到 npm，`pnpm add dsh-memewiki` 会 404。
+> 还没发布到 npm，所以 `pnpm add dsh-memewiki` 会 404 —— 用上面的 GitHub 方式。
+> 也不要把它交给 AstrBot 的插件安装流程：那是另一套 Python 插件体系，装进去不会生效。
 
 ## 配置
 
@@ -142,9 +112,9 @@ node scripts/sync-cnmeme.mjs --no-existing # 只补新词条，不动已有条�
 
 ## 与原版的差异
 
-本插件是一次**独立实现**，不是逐行翻译。AstrBot 是 Python 的 Star 插件框架，DSH 是 Node.js 的插件体系，外壳必须重写；词库、匹配逻辑、预查闸门、注入文案这些设计受原版启发。
+本插件基于 [thawline/dsh-memewiki](https://github.com/thawline/dsh-memewiki) v0.1.20 的代码改造，不是从零重写：词库、匹配、预查闸门、注入文案都沿用上游实现，再叠加联网补词、批量采集、主动玩梗等改造。下面这张表摘自上游 README 的历史对照（上游最初是 AstrBot 插件的 DSH 移植版），供了解沿革。
 
-| 能力 | 参考的 AstrBot 版 `astrbot_plugin_memewiki` | 本插件 `dsh-memewiki` |
+| 能力 | 上游 dsh-memewiki v0.1.20（历史：移植自 AstrBot 插件） | 本插件 `dsh-memewiki` v0.2.1 |
 | --- | --- | --- |
 | 运行环境 | AstrBot（Python） | DSH（Node.js，ESM，零依赖） |
 | 词库读取 | SQLite（`sqlite3`） | `node:sqlite`（Node ≥ 22.13 自带） |
@@ -184,4 +154,4 @@ v0.2.0 起，联网分三层，都能在设置页看到、能关：
 
 ## 许可
 
-MIT。词库数据版权归原项目与 cnmeme.wiki；本项目仅做格式适配，功能设计受原版启发，详见 `NOTICE`。
+MIT（原版权声明保留）。词库数据版权归原项目与 cnmeme.wiki；本项目基于 thawline/dsh-memewiki v0.1.20 改造，详见 `NOTICE`。

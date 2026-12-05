@@ -195,26 +195,92 @@ export function 挑最像(词, 候选) {
   return null
 }
 
-/** 翻站点公开词条列表（一页 30 条，带限速）；上限页 > 0 时只扫前几页 */
-export async function 扫列表({ 每页 = 30, 上限页 = 0, 间隔 = 120, on进度 } = {}) {
+/**
+ * 翻站点公开词条列表（一页 30 条，带限速）；上限页 > 0 时只扫前几页。
+ *
+ * 列表按 updated_at 倒序，所以给了「截止时间」就能增量扫：遇到比它更旧的条目就停，
+ * 只返回这段时间里动过的条目。全站 6792 条要翻 227 页、三小时，增量通常 1–3 页、几十秒。
+ */
+export async function 扫列表({ 每页 = 30, 上限页 = 0, 间隔 = 120, 截止时间 = 0, on进度 } = {}) {
   const 全部 = []
   let offset = 0
   let 页 = 0
+  let 到底了 = false
+  // 站点日期多半只到「天」，拿带时分秒的截止时间去比会把当天的改动全判成旧，所以统一按天比
+  const 日界 = 截止时间
+    ? (() => { const d = new Date(截止时间); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() })()
+    : 0
   for (;;) {
     const 体 = await 取JSON('?limit=' + 每页 + '&offset=' + offset, { 重试: 3 })
     const 条 = Array.isArray(体 && 体.items) ? 体.items : []
     if (!条.length) break
     for (const it of 条) {
-      全部.push({ slug: it.slug, title: it.title, summary: it.summary, tags: it.tags, updated_at: it.updated_at, content_html: it.content_html })
+      const 时间 = it.updated_at ? Date.parse(it.updated_at) : 0
+      if (日界 && 时间 && 时间 < 日界) {
+        到底了 = true
+        continue
+      }
+      全部.push({ slug: it.slug, title: it.title, summary: it.summary, tags: it.tags, updated_at: it.updated_at, content_html: it.content_html, source_video: it.source_video })
     }
     offset += 条.length
     页++
-    if (on进度) on进度({ 页, 条数: 全部.length })
+    if (on进度) on进度({ 页, 条数: 全部.length, 到底了 })
     if (上限页 && 页 >= 上限页) break
+    if (到底了) break
     if (!体.has_more) break
     await 等待(间隔)
   }
   return 全部
+}
+
+// ---------- 热度（B 站源视频播放量） ----------
+//
+// 站点 API 没有热度字段；列表条目里唯一的外部热度线索是 source_video.bvid。
+// 自动采集只收「火」的梗：拿 B 站公开 view 接口看播放量，低于阈值的不进词库。
+// 用户点名问到才补的词走运行期补词（index.js），不受这个限制。
+
+export const 热度阈值 = 50000
+
+const 播放量缓存 = new Map()
+
+export function 条目bvid(条目) {
+  const v = 条目 && 条目.source_video
+  if (!v) return ''
+  return String(v.bvid || '').trim()
+}
+
+export async function 取播放量(bvid, { 超时 = 8000 } = {}) {
+  const b = String(bvid || '').trim()
+  if (!b) return 0
+  if (播放量缓存.has(b)) return 播放量缓存.get(b)
+  let n = 0
+  try {
+    const r = await fetch('https://api.bilibili.com/x/web-interface/view?bvid=' + encodeURIComponent(b), {
+      headers: {
+        accept: 'application/json',
+        'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36',
+        referer: 'https://www.bilibili.com/',
+      },
+      signal: AbortSignal.timeout(超时),
+    })
+    if (r.ok) {
+      const j = await r.json()
+      n = Number(j && j.data && j.data.stat && j.data.stat.view) || 0
+    }
+  } catch (e) {
+    n = 0
+  }
+  播放量缓存.set(b, n)
+  return n
+}
+
+/** 够不够火：没有源视频、取不到播放量、或低于阈值，都算「不火」 */
+export async function 够火(条目, { 阈值 = 热度阈值 } = {}) {
+  const bvid = 条目bvid(条目)
+  if (!bvid) return { 火: false, 播放量: 0, 原因: '无源视频' }
+  const 播放量 = await 取播放量(bvid)
+  if (!播放量) return { 火: false, 播放量: 0, 原因: '取不到播放量' }
+  return { 火: 播放量 >= 阈值, 播放量, 原因: 播放量 >= 阈值 ? '达标' : '播放量 ' + 播放量 + ' < ' + 阈值 }
 }
 
 // ---------- 词库 ----------

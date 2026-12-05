@@ -1,6 +1,6 @@
 {
   "name": "dsh-memewiki",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "梗百科：6792 条梗/黑话词库，自动查梗并注入上下文，不让模型硬猜。本地查不到时自动联网搜新梗、写进本地词库（只加不改），支持定时采集、一键下载社区词库、提交新梗。",
   "license": "MIT",
   "type": "module",
@@ -50,18 +50,12 @@
     "meme-wiki"
   ],
   "author": "thawline",
-  "contributors": [
-    {
-      "name": "CRH380AL-2541-cmd",
-      "url": "https://github.com/CRH380AL-2541-cmd"
-    }
-  ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/CRH380AL-2541-cmd/dsh-memewiki.git"
+    "url": "git+https://github.com/thawline/dsh-memewiki.git"
   },
-  "homepage": "https://github.com/CRH380AL-2541-cmd/dsh-memewiki#readme",
+  "homepage": "https://github.com/thawline/dsh-memewiki#readme",
   "bugs": {
-    "url": "https://github.com/CRH380AL-2541-cmd/dsh-memewiki/issues"
+    "url": "https://github.com/thawline/dsh-memewiki/issues"
   }
 }

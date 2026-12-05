@@ -1,14 +1,17 @@
 dsh-memewiki
 ============
 
-本项目的灵感来自 AstrBot 插件 astrbot_plugin_memewiki。感谢原作者 in1t1a1。
+本项目的源码基线：thawline/dsh-memewiki v0.1.20（MIT 许可，原作者 thawline）。
+感谢原作者 thawline。逐文件改动见 CHANGES.md。
 
 致谢
 ----
-- 名称：astrbot_plugin_memewiki
-- 作者：in1t1a1（感谢提供的灵感）
-- 状态：原仓库已删除（404），这里不再挂链接
-- 许可：见原仓库
+- 名称：thawline/dsh-memewiki
+- 版本：v0.1.20（commit 588ec31，2026-11-07）
+- 作者：thawline
+- 许可：MIT（原版权声明保留，见 LICENSE）
+- 沿革说明：上游项目早期从 AstrBot 插件 astrbot_plugin_memewiki（作者 in1t1a1）移植而来，
+  这段沿革仅作说明，不是本项目的源码来源。
 
 词库数据
 --------

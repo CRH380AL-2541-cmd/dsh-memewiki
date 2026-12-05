@@ -1,13 +1,17 @@
-# dsh-memewiki 0.2.0 · Windows 安装说明
+# dsh-memewiki 0.2.1 · Windows 安装说明
 
 ## 这是什么
 
-DSH（DeepSeek Harness）桌面版的「梗百科」插件本地改版，基于上游 `thawline/dsh-memewiki` v0.1.20，加了自动联网采集热梗的能力：
+DSH（DeepSeek Harness）桌面版的「梗百科」插件本地改版，基于上游 `thawline/dsh-memewiki` v0.1.20，加了自动联网采集热梗的能力（v0.2.1 在 0.2.1 基础上加了短命令过滤和增量采集）：
 
 - 聊天里碰到不认识的梗，本地词库查不到时联网去 cnmeme.wiki 搜一条，收进词库（可关）
 - 定时（默认 24 小时）把词库跟站点对一遍，只补新词条
 - 设置页新增「采集」页签：采集记录、自动采集开关、立刻采集一次
 - 写库前自动备份，且只 INSERT 新词条，不覆盖已有条目
+- 「继续」「好的收到」这类短命令/闲聊整句不再触发联网补词
+- 增量同步：平时几十秒对完站点，每 7 天兜一次全站；同步超时放宽到 45 分钟
+- 只收火梗：自动采集按 B 站源视频播放量 ≥ 5 万过滤，冷门的不进词库
+- 主动玩梗开关 + 三档（关 / 偶尔提一句 / 自然融入），默认自然档
 
 包内自带 6792 条词库快照，装完开箱可用。不含任何个人配置（昵称、联系方式、开关都在 `~/.dsh/memewiki.json`，各人自己设）。
 
@@ -15,8 +19,8 @@ DSH（DeepSeek Harness）桌面版的「梗百科」插件本地改版，基于�
 
 | 文件 | 说明 |
 | --- | --- |
-| `dsh-memewiki-0.2.0.tgz` | 分发包（约 4.9 MB，准确大小与哈希以 `CHECKSUMS.txt` 为准） |
-| SHA-256 | 记在分发包旁边的 `CHECKSUMS.txt` 里（校验：`Get-FileHash .\dsh-memewiki-0.2.0.tgz -Algorithm SHA256` 两边对比） |
+| `dsh-memewiki-0.2.1.tgz` | 分发包（约 4.9 MB，准确大小与哈希以 `CHECKSUMS.txt` 为准） |
+| SHA-256 | 记在分发包旁边的 `CHECKSUMS.txt` 里（校验：`Get-FileHash .\dsh-memewiki-0.2.1.tgz -Algorithm SHA256` 两边对比） |
 
 来源：改好的源码在 GitHub 仓库根目录（lib、scripts、data），包由仓库目录打包而成。上游原版仓库是 https://github.com/thawline/dsh-memewiki 。
 
@@ -24,12 +28,12 @@ DSH（DeepSeek Harness）桌面版的「梗百科」插件本地改版，基于�
 
 ## 安装
 
-1. 把 `dsh-memewiki-0.2.0.tgz` 放到本机任意目录，记下绝对路径，例如
-   `C:\Users\你的用户名\Downloads\dsh-memewiki-0.2.0.tgz`
+1. 把 `dsh-memewiki-0.2.1.tgz` 放到本机任意目录，记下绝对路径，例如
+   `C:\Users\你的用户名\Downloads\dsh-memewiki-0.2.1.tgz`
 2. 打开 DSH，进 **设置 → 插件**，点 **添加插件**
 3. 粘贴上面的绝对路径，确认安装（DSH 支持绝对路径的 tgz，也支持解压后的目录）
 4. **完全退出 DSH 再重新打开**（退出进程，不是刷新页面）
-5. 打开 **设置 → 梗百科**，标题应显示 `梗百科 · v0.2.0`，下面四个页签：词条库 / 反馈 / 采集 / 关于
+5. 打开 **设置 → 梗百科**，标题应显示 `梗百科 · v0.2.1`，下面四个页签：词条库 / 反馈 / 采集 / 关于
 
 如果「添加插件」不接受 tgz：把包解压成目录，在同一个地方填那个目录的绝对路径（里面要有 `package.json`）。
 
