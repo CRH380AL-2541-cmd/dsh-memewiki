@@ -1,0 +1,67 @@
+{
+  "name": "dsh-memewiki",
+  "version": "0.2.0",
+  "description": "梗百科：6792 条梗/黑话词库，自动查梗并注入上下文，不让模型硬猜。本地查不到时自动联网搜新梗、写进本地词库（只加不改），支持定时采集、一键下载社区词库、提交新梗。",
+  "license": "MIT",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./client": "./lib/client.js"
+  },
+  "files": [
+    "lib",
+    "data",
+    "scripts",
+    "cordis.patch.yml",
+    "README.md",
+    "CHANGES.md",
+    "CHANGELOG.md",
+    "NOTICE",
+    "安装说明-Windows.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": "*"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-tools": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "meme",
+    "梗百科",
+    "meme-wiki"
+  ],
+  "author": "thawline",
+  "contributors": [
+    {
+      "name": "CRH380AL-2541-cmd",
+      "url": "https://github.com/CRH380AL-2541-cmd"
+    }
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CRH380AL-2541-cmd/dsh-memewiki.git"
+  },
+  "homepage": "https://github.com/CRH380AL-2541-cmd/dsh-memewiki#readme",
+  "bugs": {
+    "url": "https://github.com/CRH380AL-2541-cmd/dsh-memewiki/issues"
+  }
+}
